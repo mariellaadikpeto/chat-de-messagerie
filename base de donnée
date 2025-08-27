@@ -1,0 +1,45 @@
+CREATE DATABASE IF NOT EXISTS chat CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE chat;
+
+CREATE TABLE utilisateur (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nom VARCHAR(100) NOT NULL,
+  prenom VARCHAR(100) NOT NULL,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  mot_de_passe VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE notifications (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  utilisateur_id INT NOT NULL,
+  type VARCHAR(100),
+  reference_id INT,
+  date_notif DATETIME DEFAULT CURRENT_TIMESTAMP,
+  lu BOOLEAN DEFAULT FALSE,
+  FOREIGN KEY (utilisateur_id) REFERENCES utilisateur(id) ON DELETE CASCADE
+);
+
+CREATE TABLE groupes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nom VARCHAR(100) NOT NULL,
+  createur_id INT,
+  FOREIGN KEY (createur_id) REFERENCES utilisateur(id)
+);
+
+CREATE TABLE groupe_membres (
+  groupe_id INT,
+  utilisateur_id INT,
+  PRIMARY KEY (groupe_id, utilisateur_id),
+  FOREIGN KEY (groupe_id) REFERENCES groupes(id) ON DELETE CASCADE,
+  FOREIGN KEY (utilisateur_id) REFERENCES utilisateur(id) ON DELETE CASCADE
+);
+
+CREATE TABLE messages_groupe (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  groupe_id INT NOT NULL,
+  expediteur_id INT NOT NULL,
+  message TEXT NOT NULL,
+  date_envoi DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (groupe_id) REFERENCES groupes(id) ON DELETE CASCADE,
+  FOREIGN KEY (expediteur_id) REFERENCES utilisateur(id)
+);
